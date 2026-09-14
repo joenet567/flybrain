@@ -186,8 +186,15 @@ def load(weight_scale: float | None = None, row_normalize: bool = True,
     root = DATA / dataset
     if not root.exists():
         raise FileNotFoundError(
-            f"no cached data for '{dataset}' at {root} -- run "
-            f"`python fetch_connectome.py --dataset {dataset}`")
+            "\n".join([
+                f"No connectome data for '{dataset}' at {root}.",
+                "It is not shipped with the repo -- it is derived, and",
+                "fetch_connectome.py reproduces it exactly. Fetch it once",
+                "(free neuPrint token: https://neuprint.janelia.org/account):",
+                "    set NEUPRINT_TOKEN=...",
+                f"    python fetch_connectome.py --dataset {dataset}",
+                f"    python train.py {dataset}        # fits the reach readout",
+            ]))
     neurons = pd.read_csv(root / "neurons.csv")
     conns = pd.read_csv(root / "connections.csv")
     try:

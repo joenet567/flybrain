@@ -8,17 +8,33 @@ Runs on a PC and streams joint targets to the bench ESP32 over its existing
 HTTP API. It does **not** run on the ESP32 — the network is ~1,100 neurons with
 53,000 edges.
 
+## Setup (required once)
+
+The connectome data is **not** in the repo — it is ~3 MB of derived CSV that
+`fetch_connectome.py` reproduces exactly. You need a free neuPrint token from
+[neuprint.janelia.org/account](https://neuprint.janelia.org/account); it is read
+from `NEUPRINT_TOKEN` (or `~/.neuprint_token`) and never written to the repo.
+
 ```bash
 pip install numpy pandas requests neuprint-python
 
-set NEUPRINT_TOKEN=...                      # only to re-fetch; data/ is cached
-python fetch_connectome.py --dataset hemibrain   # pull the subgraph (once)
-python train.py hemibrain                   # fit the reach readout
+set NEUPRINT_TOKEN=...                           # Windows; export on POSIX
+python fetch_connectome.py --dataset hemibrain   # ~1 min, writes data/hemibrain/
+python train.py hemibrain                        # fits the reach readout
+```
+
+Then:
+
+```bash
 python demo.py                              # reach + track + withdraw, sim only
 python demo.py 192.168.1.50                 # ... and stream J0/J1 to the bench
-python demo.py --dataset=male-cns           # the whole-CNS connectome instead
 python ablate.py                            # does the fly's wiring matter?
 ```
+
+For the whole-CNS connectome instead, repeat the two setup steps with
+`--dataset male-cns` / `train.py male-cns`, then pass `--dataset=male-cns`.
+Running anything before fetching raises a `FileNotFoundError` whose message
+names the exact step you missed.
 
 ---
 
@@ -261,7 +277,9 @@ Carried over from `CLAUDE.md`, none of it negotiable:
 ## Provenance
 
 Data: neuPrint (Janelia) — `hemibrain:v1.2.1` (2,246 neurons, 53,045
-connections) and `male-cns:v1.0` (2,561 / 77,848), weight ≥ 3, cached under
-`data/<name>/`. A token is needed only to re-fetch. Cell-type identities and the circuit interpretation follow Hulse et
+connections) and `male-cns:v1.0` (2,561 / 77,848), weight ≥ 3. Fetched into
+`data/<name>/`, which is gitignored: the cache and the trained readouts are
+derived artefacts, reproducible from `fetch_connectome.py` + `train.py`, so they
+are not carried in the repo. Cell-type identities and the circuit interpretation follow Hulse et
 al. 2021 (*eLife*), Turner-Evans et al. 2020 (*Neuron*), and Wolff & Rubin 2018
 (*J. Comp. Neurol.*).

@@ -133,7 +133,12 @@ class ReachReservoir:
     @classmethod
     def load_fitted(cls, conn: Connectome | None = None, path: Path | None = None,
                     dataset: str = DEFAULT_DATASET) -> "ReachReservoir":
-        d = np.load(path or weights_path(dataset))
+        p = path or weights_path(dataset)
+        if not p.exists():
+            raise FileNotFoundError(
+                f"No trained reach readout at {p} -- run "
+                f"`python train.py {dataset}` (needs the connectome data first)")
+        d = np.load(p)
         m = cls(conn if conn is not None else load(dataset=dataset),
                 g_rec=float(d["g_rec"]), g_in=float(d["g_in"]),
                 tau=float(d["tau"]), dt=float(d["dt"]), seed=int(d["seed"]))
