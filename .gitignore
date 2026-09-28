@@ -1,0 +1,14 @@
+# OS / editor files
+.claude/
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+# neuPrint API tokens - never commit
+.neuprint_token
+*.token
+
+# connectome caches and trained readouts are regenerable (fetch_connectome.py + train.py)
+data/
