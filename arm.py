@@ -44,7 +44,7 @@ LENGTHS = np.array([j[1] for j in JOINTS])
 NAMES = [j[4] for j in JOINTS]
 
 # Firmware speed ceilings (esp32_web_control): output deg/s.  These exist for
-# encoder-wrap safety on J1 -- see CLAUDE.md.  Never raise them here.
+# encoder-wrap safety on J1 -- see the Cycloidal-arm firmware README.  Never raise them here.
 DPS_MAX = np.array([90.0, 25.0, 25.0, 25.0, 25.0])
 
 # Joints the bench firmware can actually drive today.

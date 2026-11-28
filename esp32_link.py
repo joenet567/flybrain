@@ -16,7 +16,7 @@ single thread as the step generator and the homing/move state machines, so
 hammering it costs motion quality.  `min_interval` throttles to 20 Hz by
 default and the controller keeps running at full rate underneath.
 
-Safety notes carried over from CLAUDE.md, none of them negotiable:
+Safety notes from the Cycloidal-arm firmware README, none of them negotiable:
   * J1 refuses `goto` until homed -- rehome after every power-up, since its
     multi-turn encoder reference does not survive power-off;
   * speeds are capped in firmware (J1 25 deg/s, J0 90 deg/s) for encoder-wrap

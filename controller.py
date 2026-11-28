@@ -233,7 +233,7 @@ def wrist_mix(pitch_deg: float, roll_deg: float) -> tuple[float, float]:
     """Wrist axes -> the two differential motor angles.
 
     The bevel differential has no one-motor-per-axis mapping: both motors drive
-    both axes.  Convention is the 2026-08-01 one recorded in CLAUDE.md --
+    both axes.  Convention is the one used in the Cycloidal-arm README --
     motorA = pitch - roll, motorB = pitch + roll.  The wrist is 1:1, so these
     are motor degrees directly, with none of the 22:1 resolution the elbows get.
     """

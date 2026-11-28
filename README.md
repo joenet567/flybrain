@@ -1,17 +1,23 @@
 # flybrain — a *Drosophila* connectome as the arm's control module
 
-Drives the 5-DOF arm from circuitry pulled out of the fly connectome
-(neuPrint `hemibrain:v1.2.1`): reach a goal position, track a moving object,
-and withdraw from something looming at the tool.
+Drives a 5-DOF robot arm from circuitry pulled out of the fly connectome
+(neuPrint `hemibrain:v1.2.1`, optionally `male-cns:v1.0`): reach a goal position,
+track a moving object, and withdraw from something looming at the tool. The arm
+is [Cycloidal-arm](https://github.com/joenet567/Cycloidal-arm).
 
-Runs on a PC and streams joint targets to the bench ESP32 over its existing
-HTTP API. It does **not** run on the ESP32 — the network is ~1,100 neurons with
-53,000 edges.
+Runs on a PC and streams joint targets to the arm's bench ESP32 over its HTTP
+API. It does **not** run on the ESP32: the network has thousands of neurons and
+tens of thousands of edges (see Datasets).
+
+**Status:** the controller, the ablation study and the simulated demo run
+offline from fetched data. All figures below come from simulation. Streaming to
+hardware is implemented in `esp32_link.py`, but the arm's bench firmware drives
+only 2 of the 5 axes (see Hardware notes).
 
 ## Setup (required once)
 
-The connectome data is **not** in the repo — it is ~3 MB of derived CSV that
-`fetch_connectome.py` reproduces exactly. You need a free neuPrint token from
+The connectome data is **not** in the repo. It is derived CSV that
+`fetch_connectome.py` reproduces. You need a free neuPrint token from
 [neuprint.janelia.org/account](https://neuprint.janelia.org/account); it is read
 from `NEUPRINT_TOKEN` (or `~/.neuprint_token`) and never written to the repo.
 
@@ -19,7 +25,7 @@ from `NEUPRINT_TOKEN` (or `~/.neuprint_token`) and never written to the repo.
 pip install numpy pandas requests neuprint-python
 
 set NEUPRINT_TOKEN=...                           # Windows; export on POSIX
-python fetch_connectome.py --dataset hemibrain   # ~1 min, writes data/hemibrain/
+python fetch_connectome.py --dataset hemibrain   # needs network, writes data/hemibrain/
 python train.py hemibrain                        # fits the reach readout
 ```
 
@@ -32,7 +38,11 @@ python ablate.py                            # does the fly's wiring matter?
 ```
 
 For the whole-CNS connectome instead, repeat the two setup steps with
-`--dataset male-cns` / `train.py male-cns`, then pass `--dataset=male-cns`.
+`--dataset male-cns` / `train.py male-cns`, then pass `--dataset=male-cns` to
+`demo.py`. Note that `fetch_connectome.py` defaults to `male-cns`, while the
+other scripts default to `hemibrain`, so always pass `--dataset` when fetching.
+
+Python 3 with `numpy`, `pandas`, `requests` and `neuprint-python` is required.
 Running anything before fetching raises a `FileNotFoundError` whose message
 names the exact step you missed.
 
@@ -244,7 +254,7 @@ number, which is the honest comparison to quote.
 | `train.py` | fits the readout, reports closed-loop accuracy |
 | `tracker.py` | LC11/LC18 object tracking, LPLC2 looming |
 | `controller.py` | top level; also the wrist differential mixing |
-| `esp32_link.py` | HTTP client for `firmware/esp32_web_control/` |
+| `esp32_link.py` | HTTP client for `firmware/esp32_web_control/` in [Cycloidal-arm](https://github.com/joenet567/Cycloidal-arm) |
 | `ablate.py` | the shuffle controls behind the claims above |
 | `demo.py` | reach / track / withdraw end to end |
 
@@ -258,7 +268,9 @@ motors are not wired or coded, so their commands are computed and reported but
 not transmitted. `controller.wrist_mix()` implements the differential's
 `motorA = pitch − roll` / `motorB = pitch + roll` convention for when they are.
 
-Carried over from `CLAUDE.md`, none of it negotiable:
+Constraints from the bench firmware in
+[Cycloidal-arm](https://github.com/joenet567/Cycloidal-arm/tree/main/firmware/esp32_web_control)
+(see its README), none of them negotiable:
 
 - **J1 must be homed after every power-up** — its multi-turn encoder reference
   does not survive power-off, and `goto` is refused until it is.
