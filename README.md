@@ -295,3 +295,7 @@ derived artefacts, reproducible from `fetch_connectome.py` + `train.py`, so they
 are not carried in the repo. Cell-type identities and the circuit interpretation follow Hulse et
 al. 2021 (*eLife*), Turner-Evans et al. 2020 (*Neuron*), and Wolff & Rubin 2018
 (*J. Comp. Neurol.*).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
